@@ -9,15 +9,7 @@ url=${1:-http://localhost:6767}
 url=${url%/}
 config="$HOME/.config/excalidash"
 
-python=
-for candidate in python3 python; do
-  # On Windows, python3 can be a stub that only opens the Store.
-  if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then
-    python=$candidate
-    break
-  fi
-done
-[ -n "$python" ] || { echo "Python 3.10 or later is needed." >&2; exit 1; }
+python=$(./find-python.sh)
 
 key=${EXCALIDASH_KEY:-}
 if [ -z "$key" ]; then

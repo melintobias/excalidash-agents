@@ -5,6 +5,20 @@ drawing.
 
 ## Install
 
+With Docker, Git and Python 3.10+, one line does everything:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/melintobias/excalidash-agents/main/install.sh | bash
+```
+
+[The script](install.sh) starts the server, asks for an email and password for
+your account, and connects Claude Code and Codex. Then start a new agent session
+and ask:
+
+> Draw our login flow in ExcaliDash.
+
+### Or step by step
+
 **1. Start the server** (needs Docker):
 
 ```bash
@@ -25,13 +39,9 @@ docker compose logs backend | grep "setup code"
 ./install-skill.sh
 ```
 
-Now start a new Claude Code or Codex session and ask:
-
-> Draw our login flow in ExcaliDash.
-
 ## Server on another machine
 
-Give both scripts the address you open in the browser:
+Follow the steps, and give both scripts the address you open in the browser:
 
 ```bash
 ./setup.sh http://my-server:6767          # on the server
@@ -70,7 +80,8 @@ TRUST_PROXY=1
 - When the agent moves a shape, it reconnects the arrows as straight lines.
 - The API key gives access to all your drawings. Revoke it under **Settings** if
   it leaks.
-- On Windows, run the scripts in Git Bash.
+- On Windows, run the commands in Git Bash.
+- The one-line install puts its files in `~/excalidash-agents`.
 - For agents other than Claude Code and Codex, copy `skills/excalidash` to their
   skills folder after running `install-skill.sh`.
 
