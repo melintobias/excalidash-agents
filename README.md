@@ -95,6 +95,6 @@ TRUST_PROXY=1
 
 ## License
 
-[LGPL-3.0-only](LICENSE), copyright (C) 2026 melintobias. Unofficial: not
-affiliated with [ExcaliDash](https://github.com/ZimengXiong/ExcaliDash) or
-Excalidraw.
+[LGPL-3.0-only](LICENSE), © 2026 Tobias Melin. Unofficial: not affiliated with
+[ExcaliDash](https://github.com/ZimengXiong/ExcaliDash) or
+[Excalidraw](https://github.com/excalidraw/excalidraw).
