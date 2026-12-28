@@ -12,8 +12,8 @@ curl -fsSL https://raw.githubusercontent.com/melintobias/excalidash-agents/main/
 ```
 
 [The script](install.sh) starts the server, asks for an email and password for
-your account, and connects Claude Code and Codex. Only your computer can reach the
-server. Start a new agent session and ask:
+your account, and connects Claude Code and Codex. The server listens on
+`localhost` only. Start a new agent session and ask:
 
 > Draw our login flow in ExcaliDash.
 
@@ -85,7 +85,12 @@ TRUST_PROXY=1
 - When the agent moves a shape, it reconnects the arrows as straight lines.
 - The API key gives access to all your drawings. Revoke it under **Settings** if
   it leaks.
-- If port 6767 is taken, use another: `curl ... | EXCALIDASH_PORT=7000 bash`.
+- If port 6767 is taken, choose another:
+
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/melintobias/excalidash-agents/main/install.sh | EXCALIDASH_PORT=7000 bash
+  ```
+
 - On Windows, run the commands in Git Bash.
 - The one-line install puts its files in `~/excalidash-agents`.
 - For agents other than Claude Code and Codex, copy `skills/excalidash` to their

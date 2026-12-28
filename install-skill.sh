@@ -31,10 +31,14 @@ printf '%s\n' "$url" >"$config/url"
 
 installed=0
 for home in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" "${CODEX_HOME:-$HOME/.codex}"; do
-  [ -d "$home" ] || continue
+  if [ ! -d "$home" ]; then
+    echo "not found $home"
+    continue
+  fi
   target="$home/skills/excalidash"
   if [ -L "$target" ]; then
     echo "skipped   $target (a symlink)"
+    installed=1
     continue
   fi
   mkdir -p "$target"
@@ -42,4 +46,8 @@ for home in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" "${CODEX_HOME:-$HOME/.codex}";
   echo "installed $target"
   installed=1
 done
-[ "$installed" = 1 ] || echo "Copy skills/excalidash to your agent's skills folder."
+if [ "$installed" = 0 ]; then
+  echo "Found neither Claude Code nor Codex. Install one and run this again, or copy" >&2
+  echo "$PWD/skills/excalidash to your agent's skills folder." >&2
+  exit 1
+fi

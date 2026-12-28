@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Start ExcaliDash. The first run writes .env with new secrets.
 # Usage: ./setup.sh [URL]    URL is the address you open in the browser.
-# Without a URL, only this computer can reach the server.
+# Without a URL, the server listens on localhost only.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -40,7 +40,7 @@ else
     cat >.env <<EOF
 EXCALIDASH_TAG=0.8.0
 EXCALIDASH_PORT=$port
-# 127.0.0.1 accepts connections from this computer only, 0.0.0.0 from others too.
+# 127.0.0.1 listens on localhost only, 0.0.0.0 on the network too.
 EXCALIDASH_BIND=$bind
 # The address in the browser. Separate several with commas.
 EXCALIDASH_URL=${url%/}
@@ -58,7 +58,7 @@ if ! docker compose up -d --wait; then
   docker compose logs --no-color >setup.log 2>&1 || true
   if [ "$new" = 1 ]; then
     # There is nothing to keep yet, so leave a clean start for the next try.
-    docker compose --progress quiet down -v
+    docker compose down -v >/dev/null 2>&1 || true
     rm .env
   fi
   echo "ExcaliDash did not start. See the error above, and the log in $PWD/setup.log." >&2

@@ -34,8 +34,8 @@ main() {
   local python url key email password status=0
 
   command -v git >/dev/null || { echo "Install Git first." >&2; exit 1; }
-  if ! { docker compose version && docker info; } >/dev/null 2>&1; then
-    echo "Install Docker with Compose v2 and start it first." >&2
+  if ! docker compose version >/dev/null || ! docker info >/dev/null; then
+    echo "Docker with Compose v2 must be installed, running, and usable without sudo." >&2
     exit 1
   fi
 
