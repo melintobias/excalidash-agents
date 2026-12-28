@@ -9,7 +9,7 @@ drawing.
 
 The [installation script](install.sh) starts ExcaliDash on your computer, creates
 your ExcaliDash account with an email and password you choose, and connects Claude
-Code and Codex to it. The server listens on `localhost` only.
+Code, Codex, and Antigravity to it. The server listens on `localhost` only.
 
 Then start a new agent session and ask:
 
@@ -90,8 +90,8 @@ TRUST_PROXY=1
   ```
 
 - The one-line install puts its files in `~/excalidash-agents`.
-- For agents other than Claude Code and Codex, copy `skills/excalidash` to their
-  skills folder after running `install-skill.sh`.
+- For agents other than Claude Code, Codex, and Antigravity, copy
+  `skills/excalidash` to their skills folder after running `install-skill.sh`.
 
 </details>
 

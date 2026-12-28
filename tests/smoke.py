@@ -20,6 +20,7 @@ BASH = shutil.which("bash")
 temporary = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 home = Path(temporary.name)
 (home / ".claude").mkdir()
+(home / ".gemini/antigravity").mkdir(parents=True)
 PROJECT = f"excalidash-smoke-{os.getpid()}"
 blocker = socket.create_server(("127.0.0.1", 0))
 PORT = blocker.getsockname()[1]
@@ -81,6 +82,12 @@ assert install(**account, EXCALIDASH_PASSWORD="weak") != 0
 assert not (home / ".config").exists()
 password = f"/Aa1!{secrets.token_urlsafe(16)}"
 assert install(**account, EXCALIDASH_PASSWORD=password) == 0
+for skill_dir in (
+    home / ".claude/skills/excalidash",
+    home / ".gemini/config/skills/excalidash",
+):
+    assert (skill_dir / "SKILL.md").is_file()
+    assert (skill_dir / "draw.py").is_file()
 
 # A second run finds the account and uses the saved key.
 key = (home / ".config/excalidash/key").read_text().strip()
