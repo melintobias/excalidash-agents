@@ -5,13 +5,15 @@ curl -fsSL https://raw.githubusercontent.com/melintobias/excalidash-agents/main/
 ```
 
 Draw with your coding agent on a self-hosted Excalidraw canvas, live in the same
-drawing. You need Docker, Git, and Python 3.10+. On Windows, use Git Bash.
+drawing.
 
-[The script](install.sh) starts the server, asks for an email and password for
-your account, and connects Claude Code and Codex. The server listens on
-`localhost` only. Start a new agent session and ask:
+The [installation script](install.sh) starts ExcaliDash on your computer, creates
+your ExcaliDash account with an email and password you choose, and connects Claude
+Code and Codex to it. The server listens on `localhost` only.
 
-> Draw our login flow in ExcaliDash.
+Then start a new agent session and ask:
+
+> Draw the flow I've been working on lately in ExcaliDash.
 
 ## Or step by step
 
