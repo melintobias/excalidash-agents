@@ -8,6 +8,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 secret() { od -An -N32 -tx1 /dev/urandom | tr -d ' \n'; }
 
 docker compose version >/dev/null
+new=0
 
 if [ -e .env ]; then
   [ $# = 0 ] || {
@@ -21,11 +22,15 @@ if [ -e .env ]; then
   }
 else
   # New secrets would break the API keys of a server that is already installed.
-  if docker volume inspect "${COMPOSE_PROJECT_NAME:-excalidash}_data" >/dev/null 2>&1; then
+  project=${COMPOSE_PROJECT_NAME:-excalidash}
+  if docker volume inspect "${project}_data" >/dev/null 2>&1; then
     echo "ExcaliDash is already installed from another folder. Use that one, or copy" >&2
     echo "its .env file to $PWD." >&2
+    echo "To delete it and all its drawings instead, run:" >&2
+    echo "  (cd / && docker compose -p $project down -v)" >&2
     exit 1
   fi
+  new=1
   port=${EXCALIDASH_PORT:-6767}
   url=${1:-http://localhost:$port}
   bind=127.0.0.1
@@ -49,6 +54,15 @@ EOF
   )
 fi
 
-docker compose up -d --wait
+if ! docker compose up -d --wait; then
+  docker compose logs --no-color >setup.log 2>&1 || true
+  if [ "$new" = 1 ]; then
+    # There is nothing to keep yet, so leave a clean start for the next try.
+    docker compose --progress quiet down -v
+    rm .env
+  fi
+  echo "ExcaliDash did not start. See the error above, and the log in $PWD/setup.log." >&2
+  exit 1
+fi
 echo
 echo "ExcaliDash is running at $(sed -n 's/^EXCALIDASH_URL=//p' .env)"

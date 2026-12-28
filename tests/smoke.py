@@ -1,7 +1,7 @@
 """Run install.sh from this checkout in an empty home folder, then draw.
 
 Usage: python3 tests/smoke.py    (tests the committed files)
-It has its own Compose project and port, so it leaves a real server alone.
+It has its own Compose project and port, so it leaves other servers alone.
 """
 
 import atexit
@@ -9,6 +9,7 @@ import json
 import os
 import secrets
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -19,15 +20,20 @@ BASH = shutil.which("bash")
 temporary = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 home = Path(temporary.name)
 (home / ".claude").mkdir()
-PROJECT = "excalidash-smoke"
-URL = "http://localhost:16767"
+PROJECT = f"excalidash-smoke-{os.getpid()}"
+blocker = socket.create_server(("127.0.0.1", 0))
+PORT = blocker.getsockname()[1]
+URL = f"http://localhost:{PORT}"
 env = {
     **os.environ,
     "HOME": home.as_posix(),
     "USERPROFILE": str(home),
     "COMPOSE_PROJECT_NAME": PROJECT,
-    "EXCALIDASH_PORT": "16767",
+    "EXCALIDASH_PORT": str(PORT),
 }
+# These would point the skill at the real agents.
+for name in ("CLAUDE_CONFIG_DIR", "CODEX_HOME"):
+    env.pop(name, None)
 
 
 def compose(*args):
@@ -65,6 +71,11 @@ def draw(*args, edit=None):
     )
 
 
+# The port is taken: the first try fails, and must not get in the way of the next.
+assert install() != 0
+assert not (home / "excalidash-agents/.env").exists()
+blocker.close()
+
 account = {"EXCALIDASH_EMAIL": "admin@example.com"}
 assert install(**account, EXCALIDASH_PASSWORD="weak") != 0
 assert not (home / ".config").exists()
@@ -78,7 +89,7 @@ assert install() == 0
 assert (home / ".config/excalidash/key").read_text().strip() == key
 
 # A changed port or a second folder must not touch the running server.
-assert install(EXCALIDASH_PORT="16768") != 0
+assert install(EXCALIDASH_PORT=str(PORT + 1)) != 0
 assert install(EXCALIDASH_DIR=(home / "second").as_posix()) != 0
 
 # It must not disconnect an agent that uses another server.

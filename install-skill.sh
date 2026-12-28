@@ -30,7 +30,7 @@ mkdir -p "$config"
 printf '%s\n' "$url" >"$config/url"
 
 installed=0
-for home in "$HOME/.claude" "$HOME/.codex"; do
+for home in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" "${CODEX_HOME:-$HOME/.codex}"; do
   [ -d "$home" ] || continue
   target="$home/skills/excalidash"
   if [ -L "$target" ]; then
