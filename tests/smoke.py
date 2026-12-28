@@ -1,9 +1,10 @@
 """Run install.sh from this checkout in an empty home folder, then draw.
 
 Usage: python3 tests/smoke.py    (tests the committed files)
-Clean up with: docker compose -p excalidash down -v
+It has its own Compose project and port, so it leaves a real server alone.
 """
 
+import atexit
 import json
 import os
 import secrets
@@ -18,7 +19,29 @@ BASH = shutil.which("bash")
 temporary = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 home = Path(temporary.name)
 (home / ".claude").mkdir()
-env = {**os.environ, "HOME": home.as_posix(), "USERPROFILE": str(home)}
+PROJECT = "excalidash-smoke"
+URL = "http://localhost:16767"
+env = {
+    **os.environ,
+    "HOME": home.as_posix(),
+    "USERPROFILE": str(home),
+    "COMPOSE_PROJECT_NAME": PROJECT,
+    "EXCALIDASH_PORT": "16767",
+}
+
+
+def compose(*args):
+    subprocess.run(["docker", "compose", "-p", PROJECT, *args], cwd=home, check=False)
+
+
+@atexit.register
+def clean_up():
+    if not passed:
+        compose("logs")
+    compose("down", "-v")
+
+
+passed = False
 
 
 def install(**extra):
@@ -45,7 +68,7 @@ def draw(*args, edit=None):
 account = {"EXCALIDASH_EMAIL": "admin@example.com"}
 assert install(**account, EXCALIDASH_PASSWORD="weak") != 0
 assert not (home / ".config").exists()
-password = f"Aa1!{secrets.token_urlsafe(16)}"
+password = f"/Aa1!{secrets.token_urlsafe(16)}"
 assert install(**account, EXCALIDASH_PASSWORD=password) == 0
 
 # A second run finds the account and uses the saved key.
@@ -54,11 +77,15 @@ assert install(EXCALIDASH_KEY="exd_wrong") != 0
 assert install() == 0
 assert (home / ".config/excalidash/key").read_text().strip() == key
 
+# A changed port or a second folder must not touch the running server.
+assert install(EXCALIDASH_PORT="16768") != 0
+assert install(EXCALIDASH_DIR=(home / "second").as_posix()) != 0
+
 # It must not disconnect an agent that uses another server.
 (home / ".config/excalidash/url").write_text("http://other:6767\n")
 assert install() != 0
 assert (home / ".config/excalidash/url").read_text() == "http://other:6767\n"
-(home / ".config/excalidash/url").write_text("http://localhost:6767\n")
+(home / ".config/excalidash/url").write_text(URL)
 
 box = {"type": "rectangle", "y": 0, "width": 200, "height": 80}
 result = draw(
@@ -88,4 +115,5 @@ assert stale.returncode != 0 and "changed since you read it" in stale.stderr
 elements = {e["id"]: e for e in json.loads(draw("read", drawing).stdout)}
 assert set(elements) == {"a", "a-label"}, elements
 assert elements["a-label"]["text"] == "Changed"
+passed = True
 print("ok")

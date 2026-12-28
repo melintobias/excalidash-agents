@@ -1,15 +1,16 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 """Create the first ExcaliDash account and print an API key for it.
 
-Usage: python3 create-account.py URL [--needed]
-Reads EXCALIDASH_EMAIL and EXCALIDASH_PASSWORD. Run it on the server, since the
-setup code is in the container's log. With --needed it only checks: exit code 0
-means that there is no account yet.
+Usage: python3 create-account.py URL [--check]
+Reads the email and the password from stdin, one per line. Run it on the server,
+since the setup code is in the container's log. With --check it creates nothing.
+
+Exit codes: 2 if the email or password was not accepted, 3 if there already is an
+account, and 1 for other errors.
 """
 
 import http.cookiejar
 import json
-import os
 import re
 import subprocess
 import sys
@@ -41,7 +42,8 @@ def post(path, body):
         with browser.open(request, timeout=30) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
-        sys.exit(json.load(error).get("message", str(error)))
+        print(json.load(error).get("message", error), file=sys.stderr)
+        sys.exit(2 if error.code == 400 else 1)
 
 
 def setup_code():
@@ -56,20 +58,20 @@ def setup_code():
 
 
 status = get("/auth/status")
-needed = status["authOnboardingRequired"] or status["bootstrapRequired"]
-if "--needed" in sys.argv:
-    sys.exit(not needed)
-if not needed:
-    sys.exit("There is already an account.")
+if not (status["authOnboardingRequired"] or status["bootstrapRequired"]):
+    sys.exit(3)
+if "--check" in sys.argv:
+    sys.exit()
 
+email, password = sys.stdin.buffer.read().decode().splitlines()
 if status["authOnboardingRequired"]:
     post("/auth/onboarding-choice", {"enableAuth": True})
 post(
     "/auth/register",
     {
         "name": "Admin",
-        "email": os.environ["EXCALIDASH_EMAIL"],
-        "password": os.environ["EXCALIDASH_PASSWORD"],
+        "email": email,
+        "password": password,
         "setupCode": setup_code(),
     },
 )

@@ -8,13 +8,30 @@
 # an email and a password, unless EXCALIDASH_EMAIL and EXCALIDASH_PASSWORD are set.
 set -euo pipefail
 
+# Set email and password.
+ask_account() {
+  local again
+  echo
+  echo "Create your ExcaliDash account. The password needs at least 12 characters,"
+  echo "with upper and lower case letters, a number, and a symbol."
+  read -rp "Email: " email </dev/tty
+  while true; do
+    IFS= read -rsp "Password: " password </dev/tty
+    echo
+    IFS= read -rsp "Password again: " again </dev/tty
+    echo
+    [ "$password" != "$again" ] || break
+    echo "The passwords don't match. Try again."
+  done
+}
+
 # A function, so that nothing runs if the download is cut off.
 main() {
   local dir=${EXCALIDASH_DIR:-$HOME/excalidash-agents}
   local repo=${EXCALIDASH_REPO:-https://github.com/melintobias/excalidash-agents.git}
   local config=$HOME/.config/excalidash
   local port=${EXCALIDASH_PORT:-6767}
-  local python url key email password
+  local python url key email password status=0
 
   command -v git >/dev/null || { echo "Install Git first." >&2; exit 1; }
   if ! { docker compose version && docker info; } >/dev/null 2>&1; then
@@ -42,30 +59,32 @@ main() {
 
   ./setup.sh </dev/null
 
-  if "$python" create-account.py "$url" --needed; then
+  "$python" create-account.py "$url" --check || status=$?
+  if [ "$status" = 0 ]; then
     if [ -n "${EXCALIDASH_EMAIL:-}" ] && [ -n "${EXCALIDASH_PASSWORD:-}" ]; then
-      key=$("$python" create-account.py "$url")
+      email=$EXCALIDASH_EMAIL password=$EXCALIDASH_PASSWORD
     else
-      echo
-      echo "Create your ExcaliDash account. The password needs at least 12 characters,"
-      echo "with upper and lower case letters, a number, and a symbol."
-      while true; do
-        read -rp "Email: " email </dev/tty
-        read -rsp "Password: " password </dev/tty
-        echo
-        key=$(EXCALIDASH_EMAIL=$email EXCALIDASH_PASSWORD=$password \
-          "$python" create-account.py "$url") && break
-      done
+      ask_account
     fi
-    EXCALIDASH_KEY=$key ./install-skill.sh "$url"
+    # On stdin, because Git Bash rewrites variables that look like paths.
+    until key=$(printf '%s\n' "$email" "$password" | "$python" create-account.py "$url"); do
+      # 2 means that the email or password was not accepted.
+      [ "${PIPESTATUS[0]}" = 2 ] && [ -z "${EXCALIDASH_PASSWORD:-}" ] || exit 1
+      ask_account
+    done
+  elif [ "$status" != 3 ]; then
+    echo "Could not check for an account at $url. See the error above." >&2
+    exit 1
   elif [ -n "${EXCALIDASH_KEY:-}" ]; then
-    ./install-skill.sh "$url"
+    key=$EXCALIDASH_KEY
   elif [ -e "$config/key" ]; then
-    EXCALIDASH_KEY=$(cat "$config/key") ./install-skill.sh "$url"
+    key=$(cat "$config/key")
   else
     echo "Your account already exists. Create an API key under Settings at $url."
-    ./install-skill.sh "$url" </dev/tty
+    read -rsp "API key: " key </dev/tty
+    echo
   fi
+  EXCALIDASH_KEY=$key ./install-skill.sh "$url"
 
   echo
   echo "Done. Open $url, start a new agent session, and ask it to draw something."

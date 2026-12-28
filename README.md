@@ -12,8 +12,8 @@ curl -fsSL https://raw.githubusercontent.com/melintobias/excalidash-agents/main/
 ```
 
 [The script](install.sh) starts the server, asks for an email and password for
-your account, and connects Claude Code and Codex. Then start a new agent session
-and ask:
+your account, and connects Claude Code and Codex. Only your computer can reach the
+server. Start a new agent session and ask:
 
 > Draw our login flow in ExcaliDash.
 
@@ -26,7 +26,8 @@ git clone https://github.com/melintobias/excalidash-agents.git && cd excalidash-
 ```
 
 **2. Create your account** at <http://localhost:6767>. Choose **Enable
-Authentication**, then get the setup code:
+Authentication**, then register with the setup code from the log. It is valid for
+15 minutes:
 
 ```bash
 docker compose logs backend | grep "setup code"
@@ -48,11 +49,15 @@ Follow the steps, and give both scripts the address you open in the browser:
 ./install-skill.sh http://my-server:6767  # where your agent runs, in a clone of this repo
 ```
 
+This opens the server to your network over plain HTTP. If the internet can reach it,
+use HTTPS through a reverse proxy.
+
 <details>
 <summary><b>Reverse proxy</b></summary>
 
 Set these in `.env` and run `./setup.sh` again. The proxy must allow WebSockets,
-or changes won't appear live.
+or changes won't appear live. If it runs on another machine or in a container, also
+set `EXCALIDASH_BIND=0.0.0.0`.
 
 ```bash
 EXCALIDASH_URL=https://draw.example.com
@@ -80,6 +85,7 @@ TRUST_PROXY=1
 - When the agent moves a shape, it reconnects the arrows as straight lines.
 - The API key gives access to all your drawings. Revoke it under **Settings** if
   it leaks.
+- If port 6767 is taken, use another: `curl ... | EXCALIDASH_PORT=7000 bash`.
 - On Windows, run the commands in Git Bash.
 - The one-line install puts its files in `~/excalidash-agents`.
 - For agents other than Claude Code and Codex, copy `skills/excalidash` to their
