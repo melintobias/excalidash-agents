@@ -31,7 +31,7 @@ services:
   frontend:
     image: zimengxiong/excalidash-frontend:${EXCALIDASH_TAG:?}
     ports:
-      - "${EXCALIDASH_PORT:-6767}:8080"
+      - "${EXCALIDASH_BIND:-0.0.0.0}:${EXCALIDASH_PORT:-6767}:8080"
     depends_on:
       backend:
         condition: service_healthy

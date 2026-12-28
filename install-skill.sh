@@ -9,15 +9,7 @@ url=${1:-http://localhost:6767}
 url=${url%/}
 config="$HOME/.config/excalidash"
 
-python=
-for candidate in python3 python; do
-  # On Windows, python3 can be a stub that only opens the Store.
-  if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then
-    python=$candidate
-    break
-  fi
-done
-[ -n "$python" ] || { echo "Python 3.10 or later is needed." >&2; exit 1; }
+python=$(./find-python.sh)
 
 key=${EXCALIDASH_KEY:-}
 if [ -z "$key" ]; then
@@ -38,11 +30,15 @@ mkdir -p "$config"
 printf '%s\n' "$url" >"$config/url"
 
 installed=0
-for home in "$HOME/.claude" "$HOME/.codex"; do
-  [ -d "$home" ] || continue
+for home in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" "${CODEX_HOME:-$HOME/.codex}"; do
+  if [ ! -d "$home" ]; then
+    echo "not found $home"
+    continue
+  fi
   target="$home/skills/excalidash"
   if [ -L "$target" ]; then
     echo "skipped   $target (a symlink)"
+    installed=1
     continue
   fi
   mkdir -p "$target"
@@ -50,4 +46,8 @@ for home in "$HOME/.claude" "$HOME/.codex"; do
   echo "installed $target"
   installed=1
 done
-[ "$installed" = 1 ] || echo "Copy skills/excalidash to your agent's skills folder."
+if [ "$installed" = 0 ]; then
+  echo "Found neither Claude Code nor Codex. Install one and run this again, or copy" >&2
+  echo "$PWD/skills/excalidash to your agent's skills folder." >&2
+  exit 1
+fi

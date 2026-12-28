@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-only
-"""List, read, create and edit drawings in ExcaliDash. See SKILL.md."""
+"""List, read, create, and edit drawings in ExcaliDash. See SKILL.md."""
 
 import json
 import os
