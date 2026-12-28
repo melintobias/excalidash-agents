@@ -1,6 +1,6 @@
 ---
 name: excalidash
-description: Draw with the user in ExcaliDash, a self-hosted Excalidraw. Use when the user mentions Excalidraw, ExcaliDash or a drawing there, or wants a diagram made, read or changed on the shared canvas.
+description: Draw with the user in ExcaliDash, a self-hosted Excalidraw. Use when the user mentions Excalidraw, ExcaliDash, or a drawing there, or wants a diagram made, read, or changed on the shared canvas.
 ---
 
 # ExcaliDash

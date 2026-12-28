@@ -5,7 +5,7 @@ drawing.
 
 ## Install
 
-With Docker, Git and Python 3.10+, one line does everything:
+With Docker, Git, and Python 3.10+, one line does everything:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/melintobias/excalidash-agents/main/install.sh | bash
@@ -62,7 +62,7 @@ TRUST_PROXY=1
 </details>
 
 <details>
-<summary><b>Update, back up and stop</b></summary>
+<summary><b>Update, back up, and stop</b></summary>
 
 - **Update:** `git pull`, set `EXCALIDASH_TAG` in `.env`, then run `./setup.sh`.
   Tested with 0.8.0 only.
