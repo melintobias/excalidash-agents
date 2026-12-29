@@ -30,24 +30,35 @@ mkdir -p "$config"
 printf '%s\n' "$url" >"$config/url"
 
 installed=0
-for home in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" "${CODEX_HOME:-$HOME/.codex}"; do
-  if [ ! -d "$home" ]; then
-    echo "not found $home"
-    continue
-  fi
-  target="$home/skills/excalidash"
+install_to() {
+  local target="$1/skills/excalidash"
   if [ -L "$target" ]; then
     echo "skipped   $target (a symlink)"
     installed=1
-    continue
+    return
   fi
   mkdir -p "$target"
   cp skills/excalidash/SKILL.md skills/excalidash/draw.py "$target/"
   echo "installed $target"
   installed=1
+}
+
+for home in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" "${CODEX_HOME:-$HOME/.codex}"; do
+  if [ -d "$home" ]; then
+    install_to "$home"
+  else
+    echo "not found $home"
+  fi
 done
+
+if [ -d "$HOME/.gemini/antigravity" ] || [ -d "$HOME/.gemini/antigravity-cli" ] || [ -d "$HOME/.gemini/antigravity-ide" ]; then
+  install_to "$HOME/.gemini/config"
+else
+  echo "not found $HOME/.gemini/antigravity"
+fi
+
 if [ "$installed" = 0 ]; then
-  echo "Found neither Claude Code nor Codex. Install one and run this again, or copy" >&2
-  echo "$PWD/skills/excalidash to your agent's skills folder." >&2
+  echo "Found none of Claude Code, Codex, or Antigravity. Install one and run this" >&2
+  echo "again, or copy $PWD/skills/excalidash to your agent's skills folder." >&2
   exit 1
 fi
